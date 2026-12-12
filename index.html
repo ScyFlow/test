@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chat Notes Helper (Demo)</title>
+<meta name="claude:search" content="A demo workflow tool for support chat agents. It offers one-click copy of canned replies, info-request templates, a notes form that copies as plain text, a hold timer, a scratchpad and a chat counter. Pink themed, sample data only. Similar to a call center agent assist or macro tool.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff5f8;--fg:#3b232d;--card:#fffdfd;--line:#f8d7e6;--acc:#db2777;--acc2:#f472b6;--soft:#fce7f3;--field:#fff9fb;--muted:#8a6575;--ok:#059669;--okbg:#d1fae5;--danger:#be123c;--dangerbg:#ffe4e6}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1217;--fg:#f6e7ee;--card:#291a21;--line:#4a2b39;--acc:#f472b6;--acc2:#db2777;--soft:#3a2230;--field:#22151b;--muted:#c9a3b4;--ok:#34d399;--okbg:#12372b;--danger:#fda4af;--dangerbg:#4a1d28}}
+:root[data-theme="dark"]{--bg:#1d1217;--fg:#f6e7ee;--card:#291a21;--line:#4a2b39;--acc:#f472b6;--acc2:#db2777;--soft:#3a2230;--field:#22151b;--muted:#c9a3b4;--ok:#34d399;--okbg:#12372b;--danger:#fda4af;--dangerbg:#4a1d28}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:14px;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+h1{margin:0;text-align:center;color:var(--acc);font-size:1.35rem}
+.sub{text-align:center;color:var(--muted);font-size:.8rem;margin:3px 0 14px}
+.wrap{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;max-width:1360px;margin:0 auto}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.row label{font-size:.78rem;font-weight:700;color:var(--acc);white-space:nowrap}
+input,textarea{width:100%;padding:7px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--field);color:var(--fg);font:inherit;font-size:.82rem;box-sizing:border-box}
+input:focus,textarea:focus{outline:none;border-color:var(--acc)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{font-size:.7rem;font-weight:800;color:var(--acc);text-transform:uppercase;margin:10px 0 6px}
+.cat:first-child{margin-top:0}
+.btn{width:100%;text-align:left;background:var(--field);color:var(--fg);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;display:block;font:inherit}
+.btn:hover{background:var(--soft);border-color:var(--acc2)}
+.btn.ok{background:var(--okbg);border-color:var(--ok)}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:.82rem}
+.tag{background:var(--acc2);color:#fff;font-size:.66rem;padding:2px 8px;border-radius:99px}
+.btn.ok .tag{background:var(--ok);color:#fff}
+.prev{display:block;font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.full{grid-column:span 2}
+.f-lbl{display:block;font-size:.72rem;font-weight:700;margin-bottom:3px}
+textarea{min-height:66px;resize:vertical}
+.note{font-size:.72rem;color:var(--muted);margin:0 0 10px}
+.act{display:flex;gap:8px;margin-top:10px}
+.act button{border:none;border-radius:10px;padding:10px;font-weight:700;cursor:pointer;font-size:.82rem}
+.save-btn{flex:1;background:linear-gradient(135deg,#db2777,#f472b6);color:#fff}
+.clr-btn{background:var(--dangerbg);color:var(--danger)}
+.helper-bar{max-width:1360px;margin:14px auto 0;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:1.2fr 1.5fr auto;gap:14px;align-items:center}
+.timer-box,.counter-box,.scratch{display:flex;align-items:center;gap:8px}
+.timer-box{flex-wrap:wrap}
+.timer-disp{font-size:1.1rem;font-weight:800;color:var(--acc);background:var(--soft);padding:5px 12px;border-radius:9px;min-width:64px;text-align:center}
+.timer-disp.alarm{background:var(--dangerbg);color:var(--danger);animation:blink .8s infinite}
+@keyframes blink{50%{opacity:.5}}
+.t-btn{border:1.5px solid var(--line);background:var(--field);color:var(--fg);border-radius:8px;padding:6px 10px;font-size:.76rem;font-weight:700;cursor:pointer}
+.t-btn:hover{background:var(--soft);border-color:var(--acc2)}
+.scratch label{font-size:.75rem;font-weight:700;color:var(--acc);white-space:nowrap}
+.counter-box{font-size:.8rem;font-weight:700;color:var(--muted)}
+.cnt-num{background:var(--soft);color:var(--acc);padding:4px 10px;border-radius:99px;font-weight:800}
+#msg{position:fixed;bottom:14px;right:14px;background:#3b232d;color:#fff;padding:8px 14px;border-radius:99px;font-size:.78rem;display:none;z-index:99}
+@media(max-width:950px){.wrap,.cols,.helper-bar{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<h1>🌸 Chat Notes Helper 🌸</h1>
+<div class="sub">Demo version · sample company “Example Health Plan” · no real data</div>
+
+<div class="wrap">
+  <div class="box">
+    <div class="row"><label for="agentName">🌷 Agent Name:</label><input id="agentName" placeholder="Type your name (e.g., Alex)..." oninput="updAgent()"></div>
+    <div class="row"><label for="q">🔍 Filter:</label><input id="q" placeholder="Search spiel..." oninput="filterB()"></div>
+    <div class="cols">
+      <div>
+        <div class="cat">Chat Flow &amp; Holds</div>
+        <button type="button" class="btn" onclick="copyIntro(this)"><span class="top"><span>👋 Introduction</span><span class="tag">Copy</span></span><span class="prev" id="introPrev"></span></button>
+        <button type="button" class="btn" onclick="cp(this,'Thank you for verifying that information. How may I assist you today?')"><span class="top"><span>✅ Verified</span><span class="tag">Copy</span></span><span class="prev">Thank you for verifying that information. How may I assist you today?</span></button>
+        <button type="button" class="btn" onclick="cp(this,'Sure, I can definitely assist you with that.')"><span class="top"><span>🤝 Assurance</span><span class="tag">Copy</span></span><span class="prev">Sure, I can definitely assist you with that.</span></button>
+        <button type="button" class="btn" onclick="cp(this,'Can you give me 1 to 2 minutes to check on this?')"><span class="top"><span>⏳ Hold (1–2m)</span><span class="tag">Copy</span></span><span class="prev">Can you give me 1 to 2 minutes to check on this?</span></button>
+        <button type="button" class="btn" onclick="cp(this,'No worries, I will stay connected while you gather that information.')"><span class="top"><span>🔄 More Time</span><span class="tag">Copy</span></span><span class="prev">No worries, I will stay connected while you gather...</span></button>
+        <button type="button" class="btn" onclick="cp(this,'Thank you for patiently waiting.')"><span class="top"><span>🙏 After Hold</span><span class="tag">Copy</span></span><span class="prev">Thank you for patiently waiting.</span></button>
+        <button type="button" class="btn" onclick="cp(this,'Thank you for continuing to hold! I am still reviewing the details in our system and will be right back with an update shortly.')"><span class="top"><span>🕒 Still Checking</span><span class="tag">Copy</span></span><span class="prev">Thank you for continuing to hold! I am still reviewing...</span></button>
+        <div class="cat">Closings &amp; Dead Air</div>
+        <button type="button" class="btn" onclick="cp(this,'Are you still there? Do you still need any assistance?')"><span class="top"><span>👻 Dead Air</span><span class="tag">Copy</span></span><span class="prev">Are you still there? Do you still need any assistance?</span></button>
+        <button type="button" class="btn" onclick="cp(this,'Aside from this, do you have any other questions?')"><span class="top"><span>➕ Extra Help</span><span class="tag">Copy</span></span><span class="prev">Aside from this, do you have any other questions?</span></button>
+        <button type="button" class="btn" onclick="cp(this,'Since I have not received a response, I will go ahead and end this chat session. Please feel free to reach back out if you still need assistance. Thank you for contacting Example Health Plan!')"><span class="top"><span>📵 Ghost Chat</span><span class="tag">Copy</span></span><span class="prev">Since I have not received a response, I will end this chat...</span></button>
+        <button type="button" class="btn" onclick="cp(this,'If you do not have any other questions, thank you for being a valued provider, and have a wonderful rest of your day!')"><span class="top"><span>👋 Closing</span><span class="tag">Copy</span></span><span class="prev">If you do not have any other questions, thank you...</span></button>
+      </div>
+      <div>
+        <div class="cat">Ask Caller Info (Concern)</div>
+        <button type="button" class="btn" onclick="cpAsk(this,'member')"><span class="top"><span>🪪 Member Info</span><span class="tag">Copy</span></span><span class="prev">Member ID, First &amp; Last Name, DOB</span></button>
+        <button type="button" class="btn" onclick="cpAsk(this,'claim')"><span class="top"><span>📄 Claim</span><span class="tag">Copy</span></span><span class="prev">Member ID, Name, DOB, DOS, Amount, Claim #</span></button>
+        <button type="button" class="btn" onclick="cpAsk(this,'auth')"><span class="top"><span>🩺 Auth</span><span class="tag">Copy</span></span><span class="prev">Member ID, Name, DOB, DOS, Submission Date, CPT Code</span></button>
+        <button type="button" class="btn" onclick="cpAsk(this,'appeal')"><span class="top"><span>⚖️ Dispute / Appeal</span><span class="tag">Copy</span></span><span class="prev">Member ID, Name, DOB, Submission Date, Appeal/Dispute #</span></button>
+        <div class="cat">Resolution Info &amp; Portal</div>
+        <button type="button" class="btn" onclick="cpRes(this,'claim')"><span class="top"><span>💰 Claim Info</span><span class="tag">Copy</span></span><span class="prev">Claim #, Received, Total Charge, Payable, Paid Date, Check #</span></button>
+        <button type="button" class="btn" onclick="cpRes(this,'auth')"><span class="top"><span>📋 Auth Info</span><span class="tag">Copy</span></span><span class="prev">Authorization #, Received, Resolution Date, Status, CPT Code</span></button>
+        <button type="button" class="btn" onclick="cpRes(this,'appeal')"><span class="top"><span>📂 Appeal / Dispute Info</span><span class="tag">Copy</span></span><span class="prev">Appeal/Dispute #, Received, Resolution Date, Status, Reason</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <p class="note">Demo only: please use made-up values. Notes stay in your own browser.</p>
+    <div class="grid2">
+      <div><label class="f-lbl" for="chatRef">Chat Ref#</label><input id="chatRef" oninput="sv()"></div>
+      <div><label class="f-lbl" for="callerName">Caller Name</label><input id="callerName" oninput="sv()"></div>
+      <div><label class="f-lbl" for="npi">NPI</label><input id="npi" oninput="sv()"></div>
+      <div><label class="f-lbl" for="taxId">TAX ID</label><input id="taxId" oninput="sv()"></div>
+      <div><label class="f-lbl" for="providerFacility">PROVIDER/FACILITY</label><input id="providerFacility" oninput="sv()"></div>
+      <div><label class="f-lbl" for="callback">Callback</label><input id="callback" value="N/A" oninput="sv()"></div>
+      <div><label class="f-lbl" for="memberId">Member ID</label><input id="memberId" oninput="sv()"></div>
+      <div><label class="f-lbl" for="memberDob">Member DOB</label><input id="memberDob" placeholder="MM/DD/YYYY" oninput="sv()"></div>
+      <div class="full"><label class="f-lbl" for="memberName">Member’s Name</label><input id="memberName" oninput="sv()"></div>
+      <div class="full"><label class="f-lbl" for="concern">Concern</label><textarea id="concern" oninput="sv()"></textarea></div>
+      <div class="full"><label class="f-lbl" for="resolution">Resolution</label><textarea id="resolution" oninput="sv()"></textarea></div>
+    </div>
+    <div class="act">
+      <button type="button" class="save-btn" onclick="cpNotes()">🌸 Copy All Notes</button>
+      <button type="button" class="clr-btn" id="clrBtn" onclick="clr()">🗑️ Clear</button>
+    </div>
+  </div>
+</div>
+
+<div class="helper-bar">
+  <div class="timer-box">
+    <span class="timer-disp" id="timerDisp">02:00</span>
+    <button type="button" class="t-btn" onclick="startTimer(120)">⏳ 2m Hold</button>
+    <button type="button" class="t-btn" onclick="startTimer(60)">👻 1m Dead Air</button>
+    <button type="button" class="t-btn" onclick="stopTimer()">⏹️ Stop</button>
+  </div>
+  <div class="scratch">
+    <label for="scratchPad">📌 Quick Scratchpad:</label>
+    <input id="scratchPad" placeholder="Temp claim #, auth #, or ref # while multitasking..." oninput="svScratch()">
+  </div>
+  <div class="counter-box">
+    <span>Chats Today:</span><span class="cnt-num" id="chatCount">0</span>
+    <button type="button" class="t-btn" onclick="bumpCount(1)">+1</button>
+    <button type="button" class="t-btn" onclick="resetCount()">Reset</button>
+  </div>
+</div>
+<div id="msg">Copied! 🌸</div>
+
+<script>
+function toast(t){const m=document.getElementById('msg');m.textContent=t;m.style.display='block';clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',1600)}
+function fallbackCopy(txt){
+  const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy')}catch(e){}
+  document.body.removeChild(ta);
+}
+function copyRaw(txt){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(()=>fallbackCopy(txt));return}
+  }catch(e){}
+  fallbackCopy(txt);
+}
+function mark(b){
+  document.querySelectorAll('.btn').forEach(x=>{x.classList.remove('ok');x.querySelector('.tag').textContent='Copy'});
+  b.classList.add('ok');b.querySelector('.tag').textContent='Copied ✓';
+  setTimeout(()=>{b.classList.remove('ok');b.querySelector('.tag').textContent='Copy'},1500);
+}
+function cp(b,txt){copyRaw(txt);mark(b);toast('Copied! 🌸')}
+function getName(){return document.getElementById('agentName').value.trim()||'Alex'}
+function updAgent(){
+  const n=getName();
+  document.getElementById('introPrev').textContent='Hi, thanks for reaching out to Example Health Plan. My name is '+n+'...';
+  try{localStorage.setItem('demo_agent',document.getElementById('agentName').value)}catch(e){}
+}
+function copyIntro(b){
+  const n=getName();
+  copyRaw('Hi, thanks for reaching out to Example Health Plan. My name is '+n+'. May I please have your First and Last name Initial together with Facility/Provider Name, NPI, and Tax ID?');
+  mark(b);toast('Intro copied ('+n+')! 🌸');
+}
+const ASK='Can you please provide the following:\n- Member ID:\n- Member’s First and Last Name:\n- Date of Birth:';
+function cpAsk(b,k){
+  const map={
+    member:ASK,
+    claim:ASK+'\n- Date of Service:\n- Billed Amount:\n- Claim #:',
+    auth:ASK+'\n- Date of Service:\n- Submission Date:\n- Procedure / CPT Code:',
+    appeal:ASK+'\n- Submission Date:\n- Appeal / Dispute #:'
+  };
+  copyRaw(map[k]);mark(b);toast('Info request copied! 💌');
+}
+function cpRes(b,k){
+  const map={
+    claim:'Claim Info\nClaim #: \nReceived Date: \nTotal Charge: \nTotal Payable: \nPaid Date: \nCheck #: ',
+    auth:'Auth Info\nAuthorization #: \nReceived Date: \nResolution Date: \nStatus: \nCPT Code: ',
+    appeal:'Appeal/Dispute Info\nAppeal/Dispute #: \nReceived Date: \nResolution Date: \nStatus: \nReason: '
+  };
+  copyRaw(map[k]);mark(b);toast('Resolution template copied! ✨');
+}
+function filterB(){
+  const v=document.getElementById('q').value.toLowerCase();
+  document.querySelectorAll('.btn').forEach(b=>b.style.display=b.innerText.toLowerCase().includes(v)?'block':'none');
+}
+const fields=[['Chat Ref#','chatRef'],['Caller Name','callerName'],['NPI','npi'],['TAX ID','taxId'],['PROVIDER/FACILITY','providerFacility'],['Callback','callback'],['Member ID','memberId'],['Member DOB','memberDob'],['Member’s Name','memberName'],['Concern','concern'],['Resolution','resolution']];
+function cpNotes(){
+  copyRaw(fields.map(([l,id])=>l+': '+document.getElementById(id).value.trim()).join('\n'));
+  toast('All notes copied! 📋');
+}
+function sv(){
+  const o={};fields.forEach(([,id])=>o[id]=document.getElementById(id).value);
+  try{localStorage.setItem('demo_notes',JSON.stringify(o))}catch(e){}
+}
+let clrT=null;
+function clr(){
+  const b=document.getElementById('clrBtn');
+  if(!clrT){
+    b.textContent='Tap again to confirm';
+    clrT=setTimeout(()=>{clrT=null;b.textContent='🗑️ Clear'},3000);
+    return;
+  }
+  clearTimeout(clrT);clrT=null;b.textContent='🗑️ Clear';
+  fields.forEach(([,id])=>{document.getElementById(id).value=(id==='callback')?'N/A':''});
+  try{localStorage.removeItem('demo_notes')}catch(e){}
+  bumpCount(1);
+  toast('Cleared & +1 chat logged! ✨');
+}
+let timerInt=null;
+function startTimer(sec){
+  clearInterval(timerInt);
+  const disp=document.getElementById('timerDisp');
+  disp.classList.remove('alarm');
+  const render=s=>{disp.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+  render(sec);
+  timerInt=setInterval(()=>{
+    sec--;
+    if(sec<=0){
+      clearInterval(timerInt);
+      disp.textContent='00:00';disp.classList.add('alarm');
+      toast('⏰ Timer is up! Check back in on chat!');
+    }else render(sec);
+  },1000);
+}
+function stopTimer(){
+  clearInterval(timerInt);
+  const d=document.getElementById('timerDisp');
+  d.classList.remove('alarm');d.textContent='02:00';
+}
+function svScratch(){try{localStorage.setItem('demo_scratch',document.getElementById('scratchPad').value)}catch(e){}}
+function bumpCount(n){
+  const el=document.getElementById('chatCount');
+  const next=(parseInt(el.textContent,10)||0)+n;
+  el.textContent=next;
+  try{localStorage.setItem('demo_count',next)}catch(e){}
+}
+function resetCount(){
+  document.getElementById('chatCount').textContent='0';
+  try{localStorage.setItem('demo_count','0')}catch(e){}
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  try{
+    const a=localStorage.getItem('demo_agent');if(a)document.getElementById('agentName').value=a;
+    const s=JSON.parse(localStorage.getItem('demo_notes')||'{}');
+    fields.forEach(([,id])=>{if(s[id]!==undefined)document.getElementById(id).value=s[id]});
+    const sc=localStorage.getItem('demo_scratch');if(sc)document.getElementById('scratchPad').value=sc;
+    const cnt=localStorage.getItem('demo_count');if(cnt)document.getElementById('chatCount').textContent=cnt;
+  }catch(e){}
+  updAgent();
+});
+</script>
+</body>
+</html>
